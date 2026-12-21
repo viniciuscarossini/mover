@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Programa Mover — Painel de Habilitações</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --brand: #1e40af;
+      --brand-light: #eff6ff;
+      --brand-ink: #ffffff;
+      --accent: #0284c7;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-title h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .header-title p {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--brand-light);
+      color: var(--brand);
+      border: 1px solid #bfdbfe;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .kpi-card.highlight {
+      border-top: 4px solid var(--brand);
+    }
+
+    .kpi-card.danger-card {
+      border-top: 4px solid var(--danger);
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .kpi-card.danger-card .kpi-value {
+      color: var(--danger);
+    }
+
+    .kpi-footer {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge-neutral { background: #f1f5f9; color: #475569; }
+    .badge-brand { background: var(--brand-light); color: var(--brand); }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .charts-grid .card {
+      margin-bottom: 0;
+    }
+
+    .card.primary-section {
+      border-top: 4px solid var(--success);
+    }
+
+    .card.secondary-section {
+      border-top: 4px solid var(--danger);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .card-subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .count-indicator {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 270px;
+      width: 100%;
+    }
+
+    .chart-fallback {
+      display: none;
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      background: #f8fafc;
+      border-radius: 8px;
+    }
+
+    /* Controls & Table */
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .segmented button {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .input-control, .select-control {
+      font: inherit;
+      font-size: 13px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .input-control:focus, .select-control:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 480px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .note-box {
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-title">
+        <h1>Programa Mover — Painel de Habilitações</h1>
+        <p>Consolidado de Portarias SDIC/MDIC (2024 – Dezembro/2026)</p>
+      </div>
+      <div class="header-meta">
+        <span class="pill">Saldo Líquido: 265 Ativas</span>
+        <span class="pill" style="background: #fef2f2; color: #dc2626; border-color: #fecaca;">24 Baixas / Suspensões</span>
+      </div>
+    </header>
+
+    <!-- KPIs -->
+    <section class="kpi-grid" aria-label="Indicadores Principais">
+      <div class="kpi-card highlight">
+        <div>
+          <div class="kpi-label">Saldo Líquido Ativo</div>
+          <div class="kpi-value">265</div>
+        </div>
+        <div class="kpi-footer">
+          <span>Base 280 − 24 baixas + 9 novas</span>
+          <span class="badge badge-success">100,0%</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Modalidade 1 (Fabricantes)</div>
+          <div class="kpi-value">188</div>
+        </div>
+        <div class="kpi-footer">
+          <span>Autopeças, Veículos, Máq.</span>
+          <span class="badge badge-brand">70,9%</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Modalidade 2 (Projetos)</div>
+          <div class="kpi-value">72</div>
+        </div>
+        <div class="kpi-footer">
+          <span>Relocaliz., Novos Prod., Recicl.</span>
+          <span class="badge badge-brand">27,2%</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Modalidade 3 (P&amp;D)</div>
+          <div class="kpi-value">5</div>
+        </div>
+        <div class="kpi-footer">
+          <span>Serviços de P&amp;D</span>
+          <span class="badge badge-brand">1,9%</span>
+        </div>
+      </div>
+
+      <div class="kpi-card danger-card">
+        <div>
+          <div class="kpi-label">Desabilitadas / Suspensas</div>
+          <div class="kpi-value">24</div>
+        </div>
+        <div class="kpi-footer">
+          <span>Geral (sobre 280 originais)</span>
+          <span class="badge badge-danger">8,6%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="charts-grid" aria-label="Gráficos Analíticos">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Habilitações Ativas por Modalidade</h2>
+            <p class="card-subtitle">Distribuição do saldo líquido atual (265 portarias ativas)</p>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="modalityChart"></canvas>
+          <div id="modalityFallback" class="chart-fallback">
+            Modalidade 1: 188 (70,9%) | Modalidade 2: 72 (27,2%) | Modalidade 3: 5 (1,9%)
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Movimentação Líquida do Programa</h2>
+            <p class="card-subtitle">Da base inicial até o saldo líquido consolidado em dez/2026</p>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="flowChart"></canvas>
+          <div id="flowFallback" class="chart-fallback">
+            Base Inicial: 280 | Baixas/Suspensões: -24 | Novas (Ago–Dez/2026): +9 | Saldo Líquido: 265
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRIMARY SECTION: Habilitadas Ativas (265) -->
+    <section class="card primary-section" aria-label="Empresas Habilitadas Ativas">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Empresas Habilitadas Ativas (265)</h2>
+          <p class="card-subtitle">Relação consolidada de todas as portarias vigentes no Programa Mover por modalidade e categoria</p>
+        </div>
+        <span id="activeCount" class="count-indicator">Exibindo 265 de 265</span>
+      </div>
+
+      <div class="table-controls">
+        <div class="filter-group">
+          <div class="segmented" id="activeModTabs" role="tablist" aria-label="Filtro por Modalidade das Ativas">
+            <button type="button" class="active" data-mod="all">Todas (265)</button>
+            <button type="button" data-mod="Modalidade 1">Modalidade 1 (188)</button>
+            <button type="button" data-mod="Modalidade 2">Modalidade 2 (72)</button>
+            <button type="button" data-mod="Modalidade 3">Modalidade 3 (5)</button>
+          </div>
+
+          <select id="activeOriginFilter" class="select-control" aria-label="Filtrar por Período">
+            <option value="all">Todo o período (265)</option>
+            <option value="base">Base Original Ativa (256)</option>
+            <option value="nova">Novas Ago–Dez/2026 (9)</option>
+          </select>
+        </div>
+
+        <input type="search" id="activeSearchInput" class="input-control" placeholder="Buscar empresa, categoria ou portaria..." aria-label="Buscar empresa habilitada">
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Empresa</th>
+              <th>Modalidade</th>
+              <th>Categoria / Escopo</th>
+              <th>Portaria / Ato Normativo</th>
+            </tr>
+          </thead>
+          <tbody id="activeTableBody"></tbody>
+        </table>
+        <div id="activeEmptyState" class="empty-state" style="display: none;">
+          Nenhuma habilitação ativa encontrada para os filtros selecionados.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECONDARY SECTION: Baixas e Suspensões (24) -->
+    <section class="card secondary-section" aria-label="Desabilitações, Cancelamentos e Suspensões">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Baixas, Cancelamentos e Suspensões (24)</h2>
+          <p class="card-subtitle">Registros deduzidos da base original por desabilitação, cancelamento ou suspensão vigente</p>
+        </div>
+        <span id="baixaCount" class="count-indicator">Exibindo 24 de 24</span>
+      </div>
+
+      <div class="table-controls">
+        <div class="filter-group">
+          <div class="segmented" id="baixaStatusTabs" role="tablist" aria-label="Filtro de Status de Baixa">
+            <button type="button" class="active" data-status="all">Todas (24)</button>
+            <button type="button" data-status="definitiva">Desabilitadas / Canceladas (14)</button>
+            <button type="button" data-status="suspensa">Suspensas (10)</button>
+          </div>
+
+          <select id="baixaModalityFilter" class="select-control" aria-label="Filtrar Baixas por Modalidade">
+            <option value="all">Todas as Modalidades</option>
+            <option value="Modalidade 1">Modalidade 1</option>
+            <option value="Modalidade 2">Modalidade 2</option>
+            <option value="Modalidade 3">Modalidade 3</option>
+          </select>
+        </div>
+
+        <input type="search" id="baixaSearchInput" class="input-control" placeholder="Buscar empresa ou portaria..." aria-label="Buscar baixa ou suspensão">
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Empresa</th>
+              <th>Modalidade</th>
+              <th>Status</th>
+              <th>Portaria / Ato Normativo</th>
+            </tr>
+          </thead>
+          <tbody id="baixaTableBody"></tbody>
+        </table>
+        <div id="baixaEmptyState" class="empty-state" style="display: none;">
+          Nenhum registro de baixa ou suspensão encontrado para os filtros selecionados.
+        </div>
+      </div>
+
+      <div class="note-box">
+        <strong>Nota metodológica:</strong> O saldo líquido de <strong>265 habilitações ativas</strong> inclui todas as portarias classificadas por modalidade (Renault do Brasil nº 267/2026 e JG Gerenciador de Sucatas nº 300/2026 na Modalidade 2; Bel Export Hidrodinâmica nº 306/2026 na Modalidade 1). As empresas Yazaki do Brasil Ltda. e Purem Technology Automotive Sorocaba Ltda. tiveram suspensões em nov/2026, mas foram restabelecidas no mesmo mês e permanecem ativas na listagem principal.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const ACTIVE_RECORDS = [
+      // Base Original Ativa (256)
+      { company: "VOLKSWAGEN TRUCK & BUS INDÚSTRIA E COMÉRCIO DE VEÍCULOS LTDA.", modality: "Modalidade 1", category: "Fabricante de veículos pesados", portaria: "Portaria SDIC/MDIC nº 54, de 08/04/2024", origin: "base" },
+      { company: "RENAULT DO BRASIL S/A", modality: "Modalidade 1", category: "Fabricante de veículos leves", portaria: "Portaria SDIC/MDIC nº 55, de 05/04/2024", origin: "base" },
+      { company: "HORSE BRASIL S.A.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 56, de 05/04/2024", origin: "base" },
+      { company: "TOYOTA DO BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de veículos leves", portaria: "Portaria SDIC/MDIC nº 57, de 05/04/2024", origin: "base" },
+      { company: "SODECIA AUTOMOTIVE MINAS GERAIS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 58, de 05/04/2024", origin: "base" },
+      { company: "FPT INDUSTRIAL BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 59, de 05/04/2024", origin: "base" },
+      { company: "WEG EQUIPAMENTOS ELÉTRICOS S/A", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 60, de 05/04/2024", origin: "base" },
+      { company: "GENERAL MOTORS DO BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de veículos leves", portaria: "Portaria SDIC/MDIC nº 62, de 05/04/2024", origin: "base" },
+      { company: "FCA FIAT CHRYSLER AUTOMOVEIS LTDA", modality: "Modalidade 1", category: "Fabricante de veículos leves", portaria: "Portaria SDIC/MDIC nº 63, de 05/04/2024", origin: "base" },
+      { company: "FORD MOTOR COMPANY BRASIL LTDA", modality: "Modalidade 3", category: "Serviços de P&D", portaria: "Portaria SDIC/MDIC nº 64, de 05/04/2024", origin: "base" },
+      { company: "MARCOPOLO S/A", modality: "Modalidade 1", category: "Fabricante de veículos pesados", portaria: "Portaria SDIC/MDIC nº 65, de 05/04/2024", origin: "base" },
+      { company: "MERCEDES-BENZ DO BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de veículos pesados", portaria: "Portaria SDIC/MDIC nº 66, de 05/04/2024", origin: "base" },
+      { company: "SCHULZ S.A.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 67, de 05/04/2024", origin: "base" },
+      { company: "WEG DRIVES & CONTROLS - AUTOMAÇÃO LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 68, de 05/04/2024", origin: "base" },
+      { company: "NISSAN DO BRASIL AUTOMÓVEIS LTDA", modality: "Modalidade 1", category: "Fabricante de veículos leves", portaria: "Portaria SDIC/MDIC nº 69, de 05/04/2024", origin: "base" },
+      { company: "HONDA AUTOMÓVEIS DO BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de veículos leves", portaria: "Portaria SDIC/MDIC nº 70, de 05/04/2024", origin: "base" },
+      { company: "FMM PERNAMBUCO COMPONENTES AUTOMOTIVOS LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 71, de 05/04/2024", origin: "base" },
+      { company: "FAURECIA AUTOMOTIVE DO BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 72, de 05/04/2024", origin: "base" },
+      { company: "ROBERT BOSCH LIMITADA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 73, de 05/04/2024", origin: "base" },
+      { company: "EATON LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 74, de 05/04/2024", origin: "base" },
+      { company: "VOLKSWAGEN DO BRASIL INDÚSTRIA DE VEÍCULOS AUTOMOTORES LTDA", modality: "Modalidade 1", category: "Fabricante de veículos leves", portaria: "Portaria SDIC/MDIC nº 75, de 05/04/2024", origin: "base" },
+      { company: "ON-HIGHWAY BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de veículos pesados", portaria: "Portaria SDIC/MDIC nº 76, de 05/04/2024", origin: "base" },
+      { company: "PLASTIC OMNIUM AUTO INERGY DO BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 83, de 15/04/2024", origin: "base" },
+      { company: "MAHLE METAL LEVE S/A", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 88, de 23/04/2024", origin: "base" },
+      { company: "VALEO SISTEMAS AUTOMOTIVOS LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 89, de 23/04/2024", origin: "base" },
+      { company: "TUPY S.A.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 90, de 23/04/2024", origin: "base" },
+      { company: "AGRALE S.A.", modality: "Modalidade 1", category: "Fabricante de veículos pesados", portaria: "Portaria SDIC/MDIC nº 91, de 23/04/2024", origin: "base" },
+      { company: "MAHLE BEHR GERENCIAMENTO TÉRMICO BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 92, de 23/04/2024", origin: "base" },
+      { company: "HYUNDAI MOTOR BRASIL MONTADORA DE AUTOMÓVEIS LTDA", modality: "Modalidade 1", category: "Fabricante de veículos leves", portaria: "Portaria SDIC/MDIC nº 93, de 23/04/2024", origin: "base" },
+      { company: "JOST BRASIL SISTEMAS AUTOMOTIVOS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 94, de 23/04/2024", origin: "base" },
+      { company: "RUDOLPH USINADOS S/A", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 95, de 23/04/2024", origin: "base" },
+      { company: "RANDON S.A IMPLEMENTOS E PARTICIPAÇÕES", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 96, de 23/04/2024", origin: "base" },
+      { company: "MASTER SISTEMAS AUTOMOTIVOS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 97, de 23/04/2024", origin: "base" },
+      { company: "ENGRECON S.A.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 98, de 23/04/2024", origin: "base" },
+      { company: "CASTERTECH FUNDIÇÃO E TECNOLOGIA LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 99, de 23/04/2024", origin: "base" },
+      { company: "BORRACHAS VIPAL S.A", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 100, de 23/04/2024", origin: "base" },
+      { company: "BORRACHAS VIPAL NORDESTE S.A.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 101, de 23/04/2024", origin: "base" },
+      { company: "FCA FIAT CHRYSLER AUTOMOVEIS LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 105, de 29/04/2024", origin: "base" },
+      { company: "BRUNING TECNOMETAL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 112, de 30/04/2024", origin: "base" },
+      { company: "MACROSUL INDÚSTRIA E COMÉRCIO DE PARAFUSOS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 113, de 30/04/2024", origin: "base" },
+      { company: "FORBAL INDUSTRIA AUTOMOTIVE LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 114, de 30/04/2024", origin: "base" },
+      { company: "METALMATRIX INDÚSTRIA METALÚRGICA LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 115, de 30/04/2024", origin: "base" },
+      { company: "STARA S.A. INDÚSTRIA DE IMPLEMENTOS AGRÍCOLAS", modality: "Modalidade 1", category: "Fabricante de Máquinas Autopropulsadas", portaria: "Portaria SDIC/MDIC nº 116, de 30/04/2024", origin: "base" },
+      { company: "BRASLUX INDÚSTRIA DE AUTO PEÇAS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 117, de 30/04/2024", origin: "base" },
+      { company: "FRAS-LE S.A", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 118, de 30/04/2024", origin: "base" },
+      { company: "ACUMULADORES MOURA S.A.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 119, de 30/04/2024", origin: "base" },
+      { company: "EDSCHA DO BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 120, de 30/04/2024", origin: "base" },
+      { company: "COOPER STANDARD AUTOMOTIVE BRASIL SEALING LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 122, de 30/04/2024", origin: "base" },
+      { company: "DANA INDUSTRIAS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 123, de 30/04/2024", origin: "base" },
+      { company: "MWM - TUPY DO BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 126, de 09/05/2024", origin: "base" },
+      { company: "LITENS AUTOMOTIVE DO BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 128, de 09/05/2024", origin: "base" },
+      { company: "CHRIS CINTOS DE SEGURANCA LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 129, de 09/05/2024", origin: "base" },
+      { company: "MAXION WHEELS DO BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 130, de 09/05/2024", origin: "base" },
+      { company: "GESTAMP BRASIL INDÚSTRIA DE AUTOPEÇAS SA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 131, de 09/05/2024", origin: "base" },
+      { company: "JTEKT BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 132, de 09/05/2024", origin: "base" },
+      { company: "BMW DO BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de veículos leves", portaria: "Portaria SDIC/MDIC nº 133, de 09/05/2024", origin: "base" },
+      { company: "SMR AUTOMOTIVE BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 134, de 09/05/2024", origin: "base" },
+      { company: "CONTINENTAL BRASIL INDÚSTRIA AUTOMOTIVA LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 135, de 09/05/2024", origin: "base" },
+      { company: "MARELLI SISTEMAS AUTOMOTIVOS INDUSTRIA E COMERCIO BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 136, de 09/05/2024", origin: "base" },
+      { company: "HITACHI ASTEMO CAMPINAS LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 137, de 09/05/2024", origin: "base" },
+      { company: "DENSO INDUSTRIAL DA AMAZONIA LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 138, de 09/05/2024", origin: "base" },
+      { company: "IOCHPE-MAXION S.A.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 139, de 09/05/2024", origin: "base" },
+      { company: "CIA. INDUSTRIAL H. CARLOS SCHNEIDER", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 150, de 22/05/2024", origin: "base" },
+      { company: "MAXIFORJA COMPONENTES AUTOMOTIVOS LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 157, de 24/05/2024", origin: "base" },
+      { company: "S RIKO AUTOMOTIVE HOSE TECALON BRASIL S.A.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 158, de 24/05/2024", origin: "base" },
+      { company: "BORGHETTI TURBOS E SISTEMAS AUTOMOTIVOS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 159, de 24/05/2024", origin: "base" },
+      { company: "S RIKO AUTOMOTIVE HOSE DO BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 160, de 24/05/2024", origin: "base" },
+      { company: "GUERRA IMPLEMENTOS RODOVIÁRIOS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 161, de 24/05/2024", origin: "base" },
+      { company: "METAGAL INDÚSTRIA E COMÉRCIO LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 162, de 24/05/2024", origin: "base" },
+      { company: "PHINIA DELPHI BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 165, de 28/05/2024", origin: "base" },
+      { company: "PARANOA INDUSTRIA DE BORRACHA LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 178, de 12/06/2024", origin: "base" },
+      { company: "CENTRO TECNOLÓGICO RANDON LTDA", modality: "Modalidade 3", category: "Serviços de P&D", portaria: "Portaria SDIC/MDIC nº 179, de 12/06/2024", origin: "base" },
+      { company: "CONTINENTAL AUTOMOTIVE DO BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 180, de 12/06/2024", origin: "base" },
+      { company: "MASCARELLO - CARROCERIAS E ONIBUS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 181, de 12/06/2024", origin: "base" },
+      { company: "HARMAN DO BRASIL INDUSTRIA ELETRONICA E PARTICIPACOES LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 182, de 12/06/2024", origin: "base" },
+      { company: "GOODYEAR DO BRASIL PRODUTOS DE BORRACHA LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 183, de 12/06/2024", origin: "base" },
+      { company: "NELSON METALURGIA LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 184, de 12/06/2024", origin: "base" },
+      { company: "AGCO DO BRASIL SOLUÇÕES AGRÍCOLAS LTDA", modality: "Modalidade 1", category: "Fabricante de Máquinas Autopropulsadas", portaria: "Portaria SDIC/MDIC nº 185, de 12/06/2024", origin: "base" },
+      { company: "COSMA DO BRASIL PRODUTOS E SERVICOS AUTOMOTIVOS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 186, de 12/06/2024", origin: "base" },
+      { company: "ARCO CLIMATIZAÇÃO LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 187, de 12/06/2024", origin: "base" },
+      { company: "BROSE DO BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 188, de 12/06/2024", origin: "base" },
+      { company: "MARELLI SISTEMAS AUTOMOTIVOS INDUSTRIA E COMERCIO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 202, de 02/07/2024", origin: "base" },
+      { company: "SULPLAST FIBRA DE VIDRO E TERMOPLASTICO LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 203, de 02/07/2024", origin: "base" },
+      { company: "FRAS-LE S.A.", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 204, de 02/07/2024", origin: "base" },
+      { company: "HIDROVER EQUIPAMENTOS HIDRAULICOS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 205, de 02/07/2024", origin: "base" },
+      { company: "METALKRAFT S.A. SISTEMAS AUTOMOTIVOS", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 225, de 16/07/2024", origin: "base" },
+      { company: "WEIDPLAS BRASIL INDÚSTRIA E COMÉRCIO DE PLÁSTICOS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 234, de 29/07/2024", origin: "base" },
+      { company: "MANN+HUMMEL BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 235, de 29/07/2024", origin: "base" },
+      { company: "FUELTECH LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 236, de 29/07/2024", origin: "base" },
+      { company: "METALURGICA RIOSULENSE SA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 237, de 29/07/2024", origin: "base" },
+      { company: "NEMAK ALUMÍNIO DO BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 238, de 29/07/2024", origin: "base" },
+      { company: "INDUSTRIA DE CARROCERIAS METÁLICAS IBIPORÃ LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 239, de 29/07/2024", origin: "base" },
+      { company: "CUMMINS BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 240, de 29/07/2024", origin: "base" },
+      { company: "METALURGICA SCHADEK LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 241, de 29/07/2024", origin: "base" },
+      { company: "PILKINGTON BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 242, de 29/07/2024", origin: "base" },
+      { company: "ELYTE METALÚRGICA LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 243, de 29/07/2024", origin: "base" },
+      { company: "FUNDIMISA - FUNDICAO E USINAGEM LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 244, de 29/07/2024", origin: "base" },
+      { company: "GREAT WALL MOTOR BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto de Desenvolvimento e Produção Tecnológica", portaria: "Portaria SDIC/MDIC nº 275, de 16/08/2024", origin: "base" },
+      { company: "TOYOTA DO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 276, de 16/08/2024", origin: "base" },
+      { company: "TOYOTA DO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 277, de 16/08/2024", origin: "base" },
+      { company: "TOYOTA DO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 278, de 16/08/2024", origin: "base" },
+      { company: "TOYOTA DO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 279, de 16/08/2024", origin: "base" },
+      { company: "TOYOTA DO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 280, de 16/08/2024", origin: "base" },
+      { company: "SILA DO BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 283, de 28/08/2024", origin: "base" },
+      { company: "AUTOLIV DO BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 284, de 28/08/2024", origin: "base" },
+      { company: "ZF AUTOMOTIVE BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 285, de 28/08/2024", origin: "base" },
+      { company: "PROMETEON TYRE GROUP INDUSTRIA BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 286, de 28/08/2024", origin: "base" },
+      { company: "MUVIQ BRASIL FABRICACAO DE PECAS E ACESSORIOS LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 287, de 28/08/2024", origin: "base" },
+      { company: "MÁQUINAS AGRÍCOLAS JACTO S.A.", modality: "Modalidade 1", category: "Fabricante de Máquinas Autopropulsadas", portaria: "Portaria SDIC/MDIC nº 288, de 28/08/2024", origin: "base" },
+      { company: "ZEGLA-INDÚSTRIA DE MÁQUINAS PARA BEBIDAS LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 289, de 28/08/2024", origin: "base" },
+      { company: "DONALDSON DO BRASIL EQUIPAMENTOS INDUSTRIAIS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 290, de 28/08/2024", origin: "base" },
+      { company: "SMRC FABRICAÇÃO E COMÉRCIO DE PRODUTOS AUTOMOTIVOS DO BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 291, de 28/08/2024", origin: "base" },
+      { company: "TOYOTA DO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de Desenvolvimento e Produção Tecnológica", portaria: "Portaria SDIC/MDIC nº 306, de 12/09/2024", origin: "base" },
+      { company: "TOYOTA DO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de Desenvolvimento e Produção Tecnológica", portaria: "Portaria SDIC/MDIC nº 307, de 12/09/2024", origin: "base" },
+      { company: "BMW DO BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto de Desenvolvimento e Produção Tecnológica", portaria: "Portaria SDIC/MDIC nº 308, de 12/09/2024", origin: "base" },
+      { company: "TOYOTA DO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 315, de 19/09/2024", origin: "base" },
+      { company: "TOYOTA DO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 316, de 19/09/2024", origin: "base" },
+      { company: "BYD AUTO DO BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto de Desenvolvimento e Produção Tecnológica", portaria: "Portaria SDIC/MDIC nº 317, de 19/09/2024", origin: "base" },
+      { company: "PHINIA DELPHI BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 322, de 24/09/2024", origin: "base" },
+      { company: "FAURECIA AUTOMOTIVE DO BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 323, de 24/09/2024", origin: "base" },
+      { company: "CONTINENTAL AUTOMOTIVE DO BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria MDIC/SDIC nº 331, de 03/10/2024", origin: "base" },
+      { company: "MARELLI SISTEMAS AUTOMOTIVOS INDUSTRIA E COMERCIO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria MDIC/SDIC nº 332, de 03/10/2024", origin: "base" },
+      { company: "GENERAL MOTORS DO BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria MDIC/SDIC nº 334, de 03/10/2024", origin: "base" },
+      { company: "VEDAMOTORS COMPONENTES TECNICOS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC/SDIC nº 344, de 15/10/2024", origin: "base" },
+      { company: "PUREM TECHNOLOGY AUTOMOTIVE SOROCABA LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC/SDIC nº 345, de 15/10/2024 (restabelecida nº 341/2026)", origin: "base" },
+      { company: "VOLVO DO BRASIL VEÍCULOS LTDA.", modality: "Modalidade 1", category: "Fabricante de veículos pesados", portaria: "Portaria MDIC/SDIC nº 346, de 15/10/2024", origin: "base" },
+      { company: "TE CONNECTIVITY BRASIL INDÚSTRIA DE ELETRÔNICOS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC/SDIC nº 347, de 15/10/2024", origin: "base" },
+      { company: "TOYOTA DO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de Desenvolvimento e Produção Tecnológica", portaria: "Portaria MDIC/SDIC nº 351, de 16/10/2024", origin: "base" },
+      { company: "RENAULT DO BRASIL S/A", modality: "Modalidade 2", category: "Projeto de Desenvolvimento e Produção Tecnológica", portaria: "Portaria MDIC/SDIC nº 355, de 22/10/2024", origin: "base" },
+      { company: "RENAULT DO BRASIL S/A", modality: "Modalidade 2", category: "Projeto de Desenvolvimento e Produção Tecnológica", portaria: "Portaria MDIC/SDIC nº 356, de 22/10/2024", origin: "base" },
+      { company: "BALDAN IMPLEMENTOS AGRÍCOLAS S.A.", modality: "Modalidade 1", category: "Fabricante de Máquinas Autopropulsadas", portaria: "Portaria MDIC/SDIC nº 372, de 04/11/2024", origin: "base" },
+      { company: "ZF AUTOMOTIVE BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria MDIC/SDIC nº 374, de 04/11/2024", origin: "base" },
+      { company: "FACCHINI S.A", modality: "Modalidade 1", category: "Fabricante de implementos rodoviários", portaria: "Portaria MDIC/SDIC nº 390, de 12/11/2024", origin: "base" },
+      { company: "KOSTAL ELETROMECÂNICA LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC/SDIC nº 391, de 12/11/2024", origin: "base" },
+      { company: "F2J BRASIL FAROIS E SISTEMAS AUTOMOTIVOS LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC/SDIC nº 408, de 28/11/2024", origin: "base" },
+      { company: "KAUTEX TEXTRON DO BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 422, de 04/12/2024", origin: "base" },
+      { company: "CISER FIXADORES AUTOMOTIVOS S/A", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 423, de 04/12/2024", origin: "base" },
+      { company: "LEAX DO BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 425, de 04/12/2024", origin: "base" },
+      { company: "LEAR DO BRASIL INDÚSTRIA E COMÉRCIO DE INTERIORES AUTOMOTIVOS LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 426, de 04/12/2024", origin: "base" },
+      { company: "MAGIUS METALÚRGICA INDUSTRIAL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 427, de 04/12/2024", origin: "base" },
+      { company: "TW ESPUMAS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 428, de 04/12/2024", origin: "base" },
+      { company: "METALÚRGICA FEY LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 429, de 04/12/2024", origin: "base" },
+      { company: "SCHAEFFLER BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 430, de 04/12/2024", origin: "base" },
+      { company: "SOCIEDADE MICHELIN DE PARTICIPAÇÕES INDUSTRIA E COMERCIO LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 432, de 04/12/2024", origin: "base" },
+      { company: "NEXTEER INDUSTRIA E COMERCIO DE SISTEMAS AUTOMOTIVOS LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 448, de 19/12/2024", origin: "base" },
+      { company: "TRBR INDUSTRIA E COMERCIO LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 466, de 30/12/2024", origin: "base" },
+      { company: "DELGA INDÚSTRIA E COMÉRCIO S/A", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 467, de 30/12/2024", origin: "base" },
+      { company: "PRIMA SOLE COMPONENTES AUTOMOTIVOS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 10, de 21/01/2025", origin: "base" },
+      { company: "PRIMA SOLE COMPONENTES PERNAMBUCO LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 11, de 21/01/2025", origin: "base" },
+      { company: "KUHN DO BRASIL S/A", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 12, de 21/01/2025", origin: "base" },
+      { company: "MAGNANI & CIA LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 13, de 21/01/2025", origin: "base" },
+      { company: "INDUSTRIA DE MATRIZES BELGA LTDA", modality: "Modalidade 1", category: "Fabricante de sistemas e soluções estratégicas", portaria: "Portaria MDIC-SDIC nº 14, de 21/01/2025", origin: "base" },
+      { company: "HITECH ELECTRIC LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 15, de 21/01/2025", origin: "base" },
+      { company: "SADA SIDERURGIA LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 16, de 21/01/2025", origin: "base" },
+      { company: "OMR COMPONENTES AUTOMOTIVOS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 17, de 21/01/2025", origin: "base" },
+      { company: "DBSERVER ASSESSORIA EM SISTEMAS DE INFORMAÇÃO LTDA", modality: "Modalidade 3", category: "Serviços de P&D", portaria: "Portaria MDIC-SDIC nº 18, de 21/01/2025", origin: "base" },
+      { company: "KEKO ACESSÓRIOS S.A.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 25, de 29/01/2025", origin: "base" },
+      { company: "TS TECH DO BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 26, de 29/01/2025", origin: "base" },
+      { company: "KNORR BREMSE SISTEMAS PARA VEICULOS COMERCIAIS BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 27, de 29/01/2025", origin: "base" },
+      { company: "SAF-HOLLAND DO BRASIL IND. E PROD. DE EIXOS E EQUIP. LTDA", modality: "Modalidade 1", category: "Fabricante de implementos rodoviários", portaria: "Portaria MDIC-SDIC nº 28, de 29/01/2025", origin: "base" },
+      { company: "USIMASTER PEÇAS DE PRECISÃO LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 29, de 29/01/2025", origin: "base" },
+      { company: "CR BLUECAST INDÚSTRIA MECÂNICA DO BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 30, de 29/01/2025", origin: "base" },
+      { company: "SMP AUTOMOTIVE PRODUTOS AUTOMOTIVOS DO BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 31, de 29/01/2025", origin: "base" },
+      { company: "PIRELLI PNEUS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 32, de 29/01/2025", origin: "base" },
+      { company: "SEG AUTOMOTIVE COMPONENTS BRAZIL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 33, de 29/01/2025", origin: "base" },
+      { company: "TMD FRICTION DO BRASIL S.A.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria MDIC-SDIC nº 34, de 29/01/2025", origin: "base" },
+      { company: "METHAL COMPANY INDUSTRIAL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 43, de 14/02/2025", origin: "base" },
+      { company: "TUP - TECNOLOGIA EM USINAGEM DE PRECISAO LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 44, de 14/02/2025", origin: "base" },
+      { company: "FIAMM LATIN AMERICA COMPONENTES AUTOMOBILISTICOS LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 45, de 14/02/2025", origin: "base" },
+      { company: "SINALSUL INDÚSTRIA DE AUTOPEÇAS LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 46, de 14/02/2025", origin: "base" },
+      { company: "GLOBUS SISTEMAS ELETRÔNICOS LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 47, de 14/02/2025", origin: "base" },
+      { company: "FROTA BRASIL EQUIPAMENTOS RODOVIÁRIOS LTDA.", modality: "Modalidade 1", category: "Fabricante de implementos rodoviários", portaria: "Portaria SDIC/MDIC nº 48, de 14/02/2025", origin: "base" },
+      { company: "TECNO SUPORTE INDUSTRIA METALURGICA LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 49, de 14/02/2025", origin: "base" },
+      { company: "MERCEDES-BENZ DO BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto de Desenvolvimento e Produção Tecnológica", portaria: "Portaria SDIC/MDIC nº 59, de 25/02/2025", origin: "base" },
+      { company: "VIEMAR INDÚSTRIA E COMÉRCIO LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 67, de 10/03/2025", origin: "base" },
+      { company: "CNH INDUSTRIAL BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de Máquinas Autopropulsadas", portaria: "Portaria SDIC/MDIC nº 68, de 10/03/2025", origin: "base" },
+      { company: "IRMÃOS AMALCABÚRIO LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 69, de 10/03/2025", origin: "base" },
+      { company: "YAZAKI DO BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 70, de 10/03/2025 (restabelecida nº 352/2026)", origin: "base" },
+      { company: "ZEN S.A. INDÚSTRIA METALÚRGICA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 71, de 10/03/2025", origin: "base" },
+      { company: "ISRINGHAUSEN INDUSTRIAL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 72, de 10/03/2025", origin: "base" },
+      { company: "PHINIA DO BRASIL PRODUTOS AUTOMOTIVOS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 73, de 10/03/2025", origin: "base" },
+      { company: "SCANIA LATIN AMERICA LTDA", modality: "Modalidade 1", category: "Fabricante de veículos pesados", portaria: "Portaria SDIC/MDIC nº 74, de 12/03/2025", origin: "base" },
+      { company: "AUTONEUM BRASIL TÊXTEIS ACÚSTICOS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 75, de 12/03/2025", origin: "base" },
+      { company: "MARELLI SISTEMAS AUTOMOTIVOS INDÚSTRIA E COMÉRCIO BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 83, de 27/03/2025", origin: "base" },
+      { company: "LIBRELATO S.A. IMPLEMENTOS RODOVIÁRIOS", modality: "Modalidade 1", category: "Fabricante de implementos rodoviários", portaria: "Portaria SDIC/MDIC nº 84, de 27/03/2025", origin: "base" },
+      { company: "UFI FILTERS DO BRASIL INDUSTRIA E COMERCIO DE FILTROS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 86, de 27/03/2025", origin: "base" },
+      { company: "LITENS AUTOMOTIVE DO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 99, de 07/04/2025", origin: "base" },
+      { company: "VOLKSWAGEN DO BRASIL INDÚSTRIA DE VEÍCULOS AUTOMOTORES LTDA.", modality: "Modalidade 2", category: "Projeto de Desenvolvimento e Produção Tecnológica", portaria: "Portaria SDIC/MDIC nº 97, de 07/04/2025", origin: "base" },
+      { company: "RENAULT DO BRASIL", modality: "Modalidade 2", category: "Projeto de Desenvolvimento e Produção Tecnológica", portaria: "Portaria SDIC/MDIC nº 93, de 07/04/2025", origin: "base" },
+      { company: "METALURGICA SARAIVA INDUSTRIA E COMERCIO LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 96, de 07/04/2025", origin: "base" },
+      { company: "FAURECIA AUTOMOTIVE DO BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 113, de 29/04/2025", origin: "base" },
+      { company: "FAURECIA AUTOMOTIVE DO BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 114, de 29/04/2025", origin: "base" },
+      { company: "FAURECIA AUTOMOTIVE DO BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 115, de 29/04/2025", origin: "base" },
+      { company: "PLASTIC OMNIUM AUTO INERGY DO BRASIL", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 123, de 20/05/2025", origin: "base" },
+      { company: "MERCEDES-BENZ DO BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto de Desenvolvimento e Produção Tecnológica", portaria: "Portaria SDIC/MDIC nº 124, de 20/05/2025", origin: "base" },
+      { company: "EATON LTDA.", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 125, de 20/05/2025", origin: "base" },
+      { company: "MARELLI SISTEMAS AUTOMOTIVOS INDUSTRIA E COMÉRCIO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 126, de 20/05/2025", origin: "base" },
+      { company: "MARELLI SISTEMAS AUTOMOTIVOS INDUSTRIA E COMÉRCIO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 127, de 20/05/2025", origin: "base" },
+      { company: "MARELLI SISTEMAS AUTOMOTIVOS INDUSTRIA E COMÉRCIO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 128, de 20/05/2025", origin: "base" },
+      { company: "MARELLI SISTEMAS AUTOMOTIVOS INDUSTRIA E COMÉRCIO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 130, de 20/05/2025", origin: "base" },
+      { company: "MARELLI SISTEMAS AUTOMOTIVOS INDUSTRIA E COMÉRCIO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 131, de 20/05/2025", origin: "base" },
+      { company: "ARROW MOBILITY S.A.", modality: "Modalidade 1", category: "Fabricante de veículos leves", portaria: "Portaria SDIC/MDIC nº 177, de 07/07/2025", origin: "base" },
+      { company: "TOYOTA DO BRASIL LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 178, de 07/07/2025", origin: "base" },
+      { company: "FAURECIA AUTOMOTIVE DO BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 179, de 07/07/2025", origin: "base" },
+      { company: "CIA INDUSTRIAL H. CARLOS SCHNEIDER", modality: "Modalidade 2", category: "Projeto de Desenvolvimento e Produção Tecnológica", portaria: "Portaria SDIC/MDIC nº 180, de 07/07/2025", origin: "base" },
+      { company: "FIAMM LATIN AMERICA COMPONENTES AUTOMOBILISTICOS LTDA.", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 181, de 07/07/2025", origin: "base" },
+      { company: "CEBI BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 208, de 11/08/2025", origin: "base" },
+      { company: "IDIADA TECNOLOGIA AUTOMOTIVA LTDA", modality: "Modalidade 3", category: "Serviços de P&D", portaria: "Portaria SDIC/MDIC nº 266, de 17/10/2025", origin: "base" },
+      { company: "ROBERT BOSCH LIMITADA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 267, de 17/10/2025", origin: "base" },
+      { company: "PIRELLI PNEUS LTDA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 268, de 17/10/2025", origin: "base" },
+      { company: "EATON LTDA.", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 280, de 23/10/2025 (substitui nº 269/2025)", origin: "base" },
+      { company: "ACUMENT BRASIL SISTEMAS DE FIXACAO LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 271, de 17/10/2025", origin: "base" },
+      { company: "OPMOBILITY EXTERIOR DO BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 272, de 17/10/2025", origin: "base" },
+      { company: "ROBERT BOSCH LIMITADA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 274, de 17/10/2025", origin: "base" },
+      { company: "GREAT WALL MOTOR BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de veículos leves", portaria: "Portaria SDIC/MDIC nº 288, de 03/11/2025", origin: "base" },
+      { company: "IAV DO BRASIL LTDA.", modality: "Modalidade 3", category: "Serviços de P&D", portaria: "Portaria SDIC/MDIC nº 293, de 13/11/2025", origin: "base" },
+      { company: "SOGEFI SUSPENSION BRASIL LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 308, de 26/11/2025", origin: "base" },
+      { company: "BRASCABOS COMPONENTES ELETRICOS E ELETRONICOS LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 309, de 26/11/2025", origin: "base" },
+      { company: "ZM SA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 310, de 26/11/2025", origin: "base" },
+      { company: "RESFRI AR CLIMATIZADORES E EQUIPAMENTOS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 311, de 26/11/2025", origin: "base" },
+      { company: "FRASLE MOBILITY SOROCABA LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 314, de 28/11/2025", origin: "base" },
+      { company: "KOSTAL ELETROMECÂNICA LTDA.", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 315, de 28/11/2025", origin: "base" },
+      { company: "PIRELLI PNEUS LTDA.", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 316, de 28/11/2025", origin: "base" },
+      { company: "FAURECIA AUTOMOTIVE DO BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 317, de 28/11/2025", origin: "base" },
+      { company: "USICAST - INDÚSTRIA E COMÉRCIO LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 324, de 05/12/2025", origin: "base" },
+      { company: "ROBERT BOSCH LIMITADA", modality: "Modalidade 2", category: "Projeto de relocalização", portaria: "Portaria SDIC/MDIC nº 325, de 05/12/2025", origin: "base" },
+      { company: "METAL TECNICA BOVENAU LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 326, de 05/12/2025", origin: "base" },
+      { company: "PAINCO INDUSTRIA E COMERCIO S/A", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 328, de 05/12/2025", origin: "base" },
+      { company: "METALUS INDÚSTRIA MECÂNICA LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 329, de 05/12/2025", origin: "base" },
+      { company: "GAR - INDÚSTRIA E COMÉRCIO LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 330, de 05/12/2025", origin: "base" },
+      { company: "VOLVO DO BRASIL VEICULOS LTDA.", modality: "Modalidade 2", category: "Projeto de Desenvolvimento e Produção Tecnológica", portaria: "Portaria SDIC/MDIC nº 334, de 05/12/2025", origin: "base" },
+      { company: "TITAN PNEUS DO BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 336, de 05/12/2025", origin: "base" },
+      { company: "UNYLASER INDÚSTRIA METALÚRGICA LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 338, de 12/12/2025", origin: "base" },
+      { company: "AÇO PEÇAS DEMORE LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 339, de 12/12/2025", origin: "base" },
+      { company: "AMVIAN INDÚSTRIA E COMÉRCIO DE PEÇAS AUTOMOTIVAS LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 343, de 18/12/2025", origin: "base" },
+      { company: "BYD AUTO DO BRASIL LTDA.", modality: "Modalidade 1", category: "Fabricante de veículos leves", portaria: "Portaria SDIC/MDIC nº 350, de 23/12/2025", origin: "base" },
+      { company: "SUSPENTECH INDÚSTRIA DE COMPONENTES AUTOMOTIVOS LTDA", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 356, de 29/12/2025", origin: "base" },
+      { company: "ELETRA INDUSTRIAL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 358, de 29/12/2025", origin: "base" },
+      { company: "MK METALÚRGICA KIRCHHOF LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 360, de 29/12/2025", origin: "base" },
+      { company: "GDBR INDÚSTRIA E COMÉRCIO DE COMPONENTES QUÍMICOS E DE BORRACHA LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 361, de 29/12/2025", origin: "base" },
+      { company: "CONTINENTAL AUTOMOTIVE BRASIL LTDA", modality: "Modalidade 2", category: "Projeto Novo Produto", portaria: "Portaria SDIC/MDIC nº 20, de 21/01/2026", origin: "base" },
+      { company: "ZF AUTOMOTIVE BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto Relocalização", portaria: "Portaria SDIC/MDIC nº 21, de 21/01/2026", origin: "base" },
+      { company: "RENAULT DO BRASIL S/A", modality: "Modalidade 2", category: "Projeto Novo Produto", portaria: "Portaria SDIC/MDIC nº 22, de 21/01/2026", origin: "base" },
+      { company: "RENAULT DO BRASIL S/A", modality: "Modalidade 2", category: "Projeto Novo Produto", portaria: "Portaria SDIC/MDIC nº 23, de 21/01/2026", origin: "base" },
+      { company: "SOGEFI SUSPENSION BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto Relocalização", portaria: "Portaria SDIC/MDIC nº 29, de 29/01/2026", origin: "base" },
+      { company: "TRIOSPUMA INDUSTRIA E COMERCIO LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 54, de 27/02/2026", origin: "base" },
+      { company: "THYSSENKRUPP METALURGICA CAMPO LIMPO LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 57, de 04/03/2026", origin: "base" },
+      { company: "ZF PASSIVE SAFETY SYSTEMS BRAZIL LTDA.", modality: "Modalidade 1", category: "Fabricante de autopeças", portaria: "Portaria SDIC/MDIC nº 58, de 04/03/2026", origin: "base" },
+      { company: "VOLKSWAGEN DO BRASIL INDÚSTRIA DE VEÍCULOS AUTOMOTORES LTDA", modality: "Modalidade 2", category: "Projeto Novo Produto", portaria: "Portaria SDIC/MDIC nº 79, de 30/03/2026", origin: "base" },
+      { company: "KADENA INOVAÇÕES SUSTENTÁVEIS DE RESÍDUOS LTDA", modality: "Modalidade 2", category: "Projeto Reciclagem", portaria: "Portaria SDIC/MDIC nº 85, de 07/04/2026", origin: "base" },
+      { company: "BMW DO BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto Novo Produto", portaria: "Portaria SDIC/MDIC nº 97, de 17/04/2026", origin: "base" },
+      { company: "GREAT WALL MOTOR BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto Novo Produto", portaria: "Portaria SDIC/MDIC nº 98, de 17/04/2026", origin: "base" },
+      { company: "ZF AUTOMOTIVE BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto Relocalização", portaria: "Portaria SDIC/MDIC nº 99, de 17/04/2026", origin: "base" },
+      { company: "VIDEIRA INDÚSTRIA DE IMPLEMENTOS RODOVIÁRIOS LTDA", modality: "Modalidade 1", category: "Fabricante de implementos rodoviários", portaria: "Portaria SDIC/MDIC nº 125, de 11/05/2026", origin: "base" },
+      { company: "ECOPOINT INOVAÇÕES SUSTENTÁVEIS DE RESÍDUOS LTDA.", modality: "Modalidade 2", category: "Projeto Reciclagem", portaria: "Portaria SDIC/MDIC nº 126, de 11/05/2026", origin: "base" },
+      { company: "FAURECIA AUTOMOTIVE DO BRASIL LTDA.", modality: "Modalidade 2", category: "Projeto Relocalização", portaria: "Portaria SDIC/MDIC nº 139, de 22/05/2026", origin: "base" },
+
+      // Novas Habilitações Ago-Dez/2026 (9)
+      { company: "FAURECIA AUTOMOTIVE DO BRASIL LTDA (Projeto 1)", modality: "Modalidade 2", category: "Projeto de Desenvolvimento / Novos Produtos", portaria: "Portaria SDIC/MDIC nº 251, de 24/08/2026", origin: "nova" },
+      { company: "FAURECIA AUTOMOTIVE DO BRASIL LTDA (Projeto 2)", modality: "Modalidade 2", category: "Projeto de Desenvolvimento / Novos Produtos", portaria: "Portaria SDIC/MDIC nº 252, de 24/08/2026", origin: "nova" },
+      { company: "RENAULT DO BRASIL", modality: "Modalidade 2", category: "Projeto Relocalização (art. 5º, I)", portaria: "Portaria SDIC/MDIC nº 267, de 08/09/2026", origin: "nova" },
+      { company: "JG GERENCIADOR DE SUCATAS LTDA", modality: "Modalidade 2", category: "Projeto Reciclagem (art. 5º, III)", portaria: "Portaria SDIC/MDIC nº 300, de 16/10/2026", origin: "nova" },
+      { company: "BEL EXPORT HIDRODINÂMICA IND. DE BOMBAS HIDRÁULICAS LTDA", modality: "Modalidade 1", category: "Fabricante (art. 13, I)", portaria: "Portaria SDIC/MDIC nº 306, de 19/10/2026", origin: "nova" },
+      { company: "GREENTECH SUSTENTABILIDADE E GESTÃO DE RESÍDUOS LTDA", modality: "Modalidade 2", category: "Projeto Reciclagem", portaria: "Portaria SDIC/MDIC nº 331, de 17/11/2026", origin: "nova" },
+      { company: "ECOPOINT INOVAÇÕES SUSTENTÁVEIS DE RESÍDUOS LTDA", modality: "Modalidade 2", category: "Projeto Reciclagem (art. 5º, III)", portaria: "Portaria SDIC/MDIC nº 343, de 25/11/2026", origin: "nova" },
+      { company: "SANY BRASIL MANUFACTURING LTDA", modality: "Modalidade 1", category: "Fabricante (art. 13, I)", portaria: "Portaria SDIC/MDIC nº 357, de 03/12/2026", origin: "nova" },
+      { company: "ROBERT BOSCH LTDA", modality: "Modalidade 2", category: "Projeto Relocalização (art. 5º, I)", portaria: "Portaria SDIC/MDIC nº 366, de 15/12/2026", origin: "nova" }
+    ];
+
+    const BAIXA_RECORDS = [
+      // Desabilitadas / Canceladas definitivas (14)
+      { company: "BYD DO BRASIL LTDA", modality: "Modalidade 1", status: "Desabilitada", group: "definitiva", portaria: "Portaria MDIC-SDIC nº 401, de 22/11/2024 (revoga nº 84/2024)" },
+      { company: "FREIOS CONTROIL LTDA", modality: "Modalidade 1", status: "Desabilitada", group: "definitiva", portaria: "Portaria SDIC/MDIC nº 164, de 11/06/2026 (original nº 111/2024)" },
+      { company: "GESTAMP SOROCABA INDÚSTRIA DE AUTOPEÇAS LTDA", modality: "Modalidade 1", status: "Cancelada", group: "definitiva", portaria: "Portaria SDIC/MDIC nº 294, de 13/11/2025 (cancela nº 127/2024)" },
+      { company: "METHAL C MÁQUINAS E PEÇAS LTDA", modality: "Modalidade 1", status: "Desabilitada", group: "definitiva", portaria: "Portaria SDIC/MDIC nº 357, de 29/12/2025" },
+      { company: "NAKATA AUTOMOTIVA LTDA", modality: "Modalidade 1", status: "Cancelada", group: "definitiva", portaria: "Portaria SDIC/MDIC nº 78, de 30/03/2026 (cancela nº 121/2024)" },
+      { company: "JOYSON SAFETY SYSTEMS BRASIL LTDA", modality: "Modalidade 1", status: "Desabilitada", group: "definitiva", portaria: "Portaria SDIC/MDIC nº 69, de 17/03/2026" },
+      { company: "ACOME DO BRASIL LTDA", modality: "Modalidade 1", status: "Desabilitada", group: "definitiva", portaria: "Portaria SDIC/MDIC nº 165, de 11/06/2026" },
+      { company: "PEUGEOT-CITROEN DO BRASIL AUTOMOVEIS LTDA", modality: "Modalidade 1", status: "Cancelada", group: "definitiva", portaria: "Portaria SDIC/MDIC nº 256, de 26/08/2026 (cancela nº 61/2024)" },
+      { company: "RANDON AUTTOM LTDA", modality: "Modalidade 3", status: "Desabilitada", group: "definitiva", portaria: "Portaria SDIC/MDIC nº 289, de 07/10/2026" },
+      { company: "DENSO DO BRASIL LTDA (Autopeças)", modality: "Modalidade 1", status: "Desabilitada", group: "definitiva", portaria: "Portaria SDIC/MDIC nº 324, de 05/11/2026" },
+      { company: "DENSO DO BRASIL LTDA (Relocalização 2025)", modality: "Modalidade 2", status: "Desabilitada", group: "definitiva", portaria: "Portaria SDIC/MDIC nº 324, de 05/11/2026" },
+      { company: "DENSO DO BRASIL LTDA (Relocalização 2026)", modality: "Modalidade 2", status: "Desabilitada", group: "definitiva", portaria: "Portaria SDIC/MDIC nº 324, de 05/11/2026" },
+      { company: "MTA BRASIL IND. E COM. DE COMPONENTES AUTOMOTIVOS LTDA", modality: "Modalidade 1", status: "Desabilitada", group: "definitiva", portaria: "Portaria SDIC/MDIC nº 342, de 25/11/2026" },
+      { company: "RASSINI-NHK AUTOPEÇAS LTDA", modality: "Modalidade 1", status: "Desabilitada", group: "definitiva", portaria: "Portaria SDIC/MDIC nº 367, de 15/12/2026" },
+
+      // Suspensões vigentes (10)
+      { company: "SIMOLDES AÇOS BRASIL LTDA", modality: "Modalidade 1", status: "Suspensa", group: "suspensa", portaria: "Portaria SDIC/MDIC nº 144, de 02/06/2026" },
+      { company: "SIMOLDES PLÁSTICOS INDÚSTRIA LTDA", modality: "Modalidade 1", status: "Suspensa", group: "suspensa", portaria: "Portaria SDIC/MDIC nº 145, de 02/06/2026" },
+      { company: "LECAR S/A IND. BRAS. DE AUTOMÓVEIS ELÉTRICOS", modality: "Modalidade 2", status: "Suspensa", group: "suspensa", portaria: "Portaria SDIC/MDIC nº 146, de 02/06/2026" },
+      { company: "CUMMINS FILTROS LTDA", modality: "Modalidade 1", status: "Suspensa", group: "suspensa", portaria: "Portaria SDIC/MDIC nº 147, de 02/06/2026" },
+      { company: "3SAT TECNOLOGIA LTDA", modality: "Modalidade 1", status: "Suspensa", group: "suspensa", portaria: "Portaria SDIC/MDIC nº 148, de 02/06/2026" },
+      { company: "NIONE LTDA", modality: "Modalidade 1", status: "Suspensa", group: "suspensa", portaria: "Portaria SDIC/MDIC nº 149, de 02/06/2026" },
+      { company: "WSUL ESPUMAS INDÚSTRIA E COMÉRCIO LTDA", modality: "Modalidade 1", status: "Suspensa", group: "suspensa", portaria: "Portaria SDIC/MDIC nº 332, de 17/11/2026" },
+      { company: "GARRETT MOTION INDÚSTRIA AUTOMOTIVA BRASIL LTDA", modality: "Modalidade 1", status: "Suspensa", group: "suspensa", portaria: "Portaria SDIC/MDIC nº 333, de 17/11/2026" },
+      { company: "IBERO INDÚSTRIA BRASILEIRA DE EQUIP. RODOVIÁRIOS S.A.", modality: "Modalidade 1", status: "Suspensa", group: "suspensa", portaria: "Portaria SDIC/MDIC nº 350, de 30/11/2026" },
+      { company: "STHALL MASTER S/A", modality: "Modalidade 1", status: "Suspensa", group: "suspensa", portaria: "Portaria SDIC/MDIC nº 351, de 30/11/2026" }
+    ];
+
+    // Render Charts
+    function initCharts() {
+      if (typeof Chart === "undefined") {
+        document.getElementById("modalityChart").style.display = "none";
+        document.getElementById("modalityFallback").style.display = "block";
+        document.getElementById("flowChart").style.display = "none";
+        document.getElementById("flowFallback").style.display = "block";
+        return;
+      }
+
+      const modCtx = document.getElementById("modalityChart").getContext("2d");
+      new Chart(modCtx, {
+        type: "bar",
+        data: {
+          labels: [
+            "Modalidade 1 (Fabricantes)",
+            "Modalidade 2 (Projetos)",
+            "Modalidade 3 (Serviços P&D)"
+          ],
+          datasets: [{
+            label: "Portarias Ativas",
+            data: [188, 72, 5],
+            backgroundColor: ["#1e40af", "#0284c7", "#059669"],
+            borderRadius: 6,
+            barThickness: 28
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const total = 265;
+                  const pct = ((ctx.raw / total) * 100).toFixed(1).replace(".", ",");
+                  return ` ${ctx.raw} portarias (${pct}%)`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { beginAtZero: true, grid: { color: "#f1f5f9" } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+
+      const flowCtx = document.getElementById("flowChart").getContext("2d");
+      new Chart(flowCtx, {
+        type: "bar",
+        data: {
+          labels: ["Base Original", "Baixas / Suspensões", "Novas (Ago–Dez/26)", "Saldo Líquido Atual"],
+          datasets: [{
+            label: "Portarias",
+            data: [280, 24, 9, 265],
+            backgroundColor: ["#64748b", "#dc2626", "#059669", "#1e40af"],
+            borderRadius: 6,
+            barThickness: 42
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: "#f1f5f9" } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    // Active Table Filtering
+    let currentActiveMod = "all";
+    const activeModButtons = document.querySelectorAll("#activeModTabs button");
+    const activeOriginFilter = document.getElementById("activeOriginFilter");
+    const activeSearchInput = document.getElementById("activeSearchInput");
+    const activeTableBody = document.getElementById("activeTableBody");
+    const activeEmptyState = document.getElementById("activeEmptyState");
+    const activeCount = document.getElementById("activeCount");
+
+    function renderActiveTable() {
+      const originVal = activeOriginFilter.value;
+      const query = activeSearchInput.value.trim().toLowerCase();
+
+      const filtered = ACTIVE_RECORDS.filter((r) => {
+        const matchMod = currentActiveMod === "all" || r.modality === currentActiveMod;
+        const matchOrigin = originVal === "all" || r.origin === originVal;
+        const matchQuery = !query ||
+          r.company.toLowerCase().includes(query) ||
+          r.category.toLowerCase().includes(query) ||
+          r.portaria.toLowerCase().includes(query);
+        return matchMod && matchOrigin && matchQuery;
+      });
+
+      activeCount.textContent = `Exibindo ${filtered.length} de ${ACTIVE_RECORDS.length}`;
+
+      if (filtered.length === 0) {
+        activeTableBody.innerHTML = "";
+        activeEmptyState.style.display = "block";
+        return;
+      }
+
+      activeEmptyState.style.display = "none";
+      activeTableBody.innerHTML = filtered.map((r) => `
+        <tr>
+          <td>
+            <strong>${r.company}</strong>
+            ${r.origin === "nova" ? '<span class="badge badge-success" style="margin-left: 6px;">Nova 2026</span>' : ""}
+          </td>
+          <td><span class="badge badge-brand">${r.modality}</span></td>
+          <td>${r.category}</td>
+          <td>${r.portaria}</td>
+        </tr>
+      `).join("");
+    }
+
+    activeModButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeModButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentActiveMod = btn.dataset.mod;
+        renderActiveTable();
+      });
+    });
+
+    activeOriginFilter.addEventListener("change", renderActiveTable);
+    activeSearchInput.addEventListener("input", renderActiveTable);
+
+    // Baixas Table Filtering
+    let currentBaixaStatus = "all";
+    const baixaStatusButtons = document.querySelectorAll("#baixaStatusTabs button");
+    const baixaModalityFilter = document.getElementById("baixaModalityFilter");
+    const baixaSearchInput = document.getElementById("baixaSearchInput");
+    const baixaTableBody = document.getElementById("baixaTableBody");
+    const baixaEmptyState = document.getElementById("baixaEmptyState");
+    const baixaCount = document.getElementById("baixaCount");
+
+    function getStatusBadge(status) {
+      if (status === "Desabilitada" || status === "Cancelada") {
+        return `<span class="badge badge-danger">${status}</span>`;
+      }
+      return `<span class="badge badge-warning">${status}</span>`;
+    }
+
+    function renderBaixaTable() {
+      const modVal = baixaModalityFilter.value;
+      const query = baixaSearchInput.value.trim().toLowerCase();
+
+      const filtered = BAIXA_RECORDS.filter((r) => {
+        const matchStatus = currentBaixaStatus === "all" || r.group === currentBaixaStatus;
+        const matchMod = modVal === "all" || r.modality === modVal;
+        const matchQuery = !query ||
+          r.company.toLowerCase().includes(query) ||
+          r.portaria.toLowerCase().includes(query) ||
+          r.status.toLowerCase().includes(query);
+        return matchStatus && matchMod && matchQuery;
+      });
+
+      baixaCount.textContent = `Exibindo ${filtered.length} de ${BAIXA_RECORDS.length}`;
+
+      if (filtered.length === 0) {
+        baixaTableBody.innerHTML = "";
+        baixaEmptyState.style.display = "block";
+        return;
+      }
+
+      baixaEmptyState.style.display = "none";
+      baixaTableBody.innerHTML = filtered.map((r) => `
+        <tr>
+          <td><strong>${r.company}</strong></td>
+          <td><span class="badge badge-neutral">${r.modality}</span></td>
+          <td>${getStatusBadge(r.status)}</td>
+          <td>${r.portaria}</td>
+        </tr>
+      `).join("");
+    }
+
+    baixaStatusButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        baixaStatusButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentBaixaStatus = btn.dataset.status;
+        renderBaixaTable();
+      });
+    });
+
+    baixaModalityFilter.addEventListener("change", renderBaixaTable);
+    baixaSearchInput.addEventListener("input", renderBaixaTable);
+
+    initCharts();
+    renderActiveTable();
+    renderBaixaTable();
+  </script>
+</body>
+</html>
